@@ -54,17 +54,23 @@ cl /std:c++17 /EHsc /I"$env:MYSQL_HOME\include" main.cpp connection.cpp connecti
 ## 运行前核对
 
 1. 在隔离的测试库准备一张空的 `user` 表。示例会向 `name` 和 `age` 两列写入数据，因此其余列需要有默认值、允许空值或自动生成。
-2. 查看 [load_configfile()](connection_pool.cpp)。当前代码读取固定的 Windows 绝对路径，不会自动查找工作目录里的 `mysql.ini`。先在自己的副本中确认路径指向本地测试配置。请自行设置专用测试凭据，不要提交包含真实密码的文件。
+2. 查看 [load_configfile()](connection_pool.cpp)。当前代码读取固定的 Windows 绝对路径，不会自动查找工作目录里的 `mysql.ini`。先在自己的副本中确认路径指向本地测试配置。连接池和单连接示例都只从进程环境变量 `POOL_DB_PASSWORD` 读取密码。未设置或为空时会报错退出，旧配置中的 `password` 字段已停用。
 3. 使用每行 `key=value` 的格式，等号两侧不要加空格。下表列出了读取的全部配置项。
 
 | 配置项 | 用途 |
 | --- | --- |
-| `ip`、`port`、`username`、`password`、`dbname` | 测试数据库的地址、账户和库名 |
+| `ip`、`port`、`username`、`dbname` | 测试数据库的地址、账户和库名 |
 | `init_size`、`max_size` | 初始连接数、连接总数上限 |
 | `connect_timeout` | 队列为空时每次等待的毫秒数 |
 | `max_idle_time` | 扫描线程按此值休眠，单位为毫秒。空闲时长的计算另见下文 |
 
-确认目标表可以清空后，才在测试环境中运行 `.\pool-test.exe`。
+启动前，在专用 PowerShell 会话里用隐藏输入设置测试密码。不要把密码写进配置文件或命令历史。
+
+```powershell
+$env:POOL_DB_PASSWORD = [System.Net.NetworkCredential]::new('', (Read-Host '测试库密码' -AsSecureString)).Password
+```
+
+确认目标表可以清空后，才在测试环境中运行 `.\pool-test.exe`。测试结束后关闭此会话，或执行 `Remove-Item Env:POOL_DB_PASSWORD`。
 
 ## 怎样读压测输出
 

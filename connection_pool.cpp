@@ -1,4 +1,5 @@
 #include "connection_pool.h"
+#include "db_password.h"
 connection_pool *connection_pool::get_conneciton_pool()
 {
     static connection_pool pool;
@@ -66,7 +67,7 @@ connection_pool::~connection_pool()
 }
 
 // 初始化连接池
-connection_pool::connection_pool()
+connection_pool::connection_pool() : password(poolDatabasePassword())
 {
     if (!load_configfile())
     {
@@ -191,10 +192,6 @@ bool connection_pool::load_configfile()
         else if (key == "username")
         {
             username = value;
-        }
-        else if (key == "password")
-        {
-            password = value;
         }
         else if (key == "dbname")
         {

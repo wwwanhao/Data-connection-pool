@@ -2,6 +2,7 @@
 #include <windows.h>
 #include "connection.h"
 #include "connection_pool.h"
+#include "db_password.h"
 using namespace std;
 using namespace chrono;
 
@@ -11,7 +12,7 @@ void init_test()
     string ip = "127.0.0.1";
     unsigned short port = 3306;
     string user = "root";
-    string password = "dayanzhi!";
+    const string password = poolDatabasePassword();
     string dbname = "connect_pool";
     if (conn.connect(ip, port, user, password, dbname))
     {
@@ -67,6 +68,7 @@ void pressure_test(int req_size, int thread_num)
 }
 
 int main(int argc, char const *argv[])
+try
 {
     SetConsoleOutputCP(65001);
 
@@ -98,4 +100,9 @@ int main(int argc, char const *argv[])
     cout << "-----------------------" << endl;
 
     return 0;
+}
+catch (const std::runtime_error &error)
+{
+    cerr << error.what() << endl;
+    return EXIT_FAILURE;
 }
